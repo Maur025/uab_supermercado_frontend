@@ -12,16 +12,30 @@ Frontend Angular 17 para un sistema de supermercado con microservicios por domin
 - Servicios HTTP por entidad
 - Modelos TypeScript en `src/app/core/models`
 
-## URLs de microservicios
+## API Gateway
 
 Configuradas en `src/environments/environment.ts`:
 
-- organizacion: `http://localhost:3001/api`
-- catalogo: `http://localhost:3002/api`
-- inventario: `http://localhost:3003/api`
-- compras: `http://localhost:3004/api`
-- ventas: `http://localhost:3005/api`
-- finanzas: `http://localhost:3006/api`
+- API Gateway: `http://localhost:3000/api`
+
+El frontend no consume directamente los puertos de los microservicios. Todas las entidades usan rutas bajo el Gateway, por ejemplo:
+
+- `GET /organizacion/sucursales`
+- `GET /catalogo/productos`
+- `GET /inventario/stock`
+- `GET /compras/compras`
+- `GET /ventas/facturas`
+- `GET /finanzas/cuentas-por-cobrar`
+
+## Datos mock
+
+Mientras el backend real no este listo, la app usa datos en memoria desde `src/app/core/services/mock-data.ts`.
+
+Para consumir el API Gateway real, cambiar en `src/environments/environment.ts`:
+
+```ts
+useMockData: false
+```
 
 ## Ejecutar
 
