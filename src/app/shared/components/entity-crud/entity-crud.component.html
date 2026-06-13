@@ -4,11 +4,17 @@
       <p class="eyebrow">{{ config.feature }}</p>
       <h1>{{ config.title }}</h1>
     </div>
-    <a *ngIf="mode === 'list' && config.key !== 'compras' && config.key !== 'ventas'" mat-flat-button color="primary" routerLink="nuevo">
+    <a *ngIf="mode === 'list' && canCreate()" mat-flat-button color="primary" routerLink="nuevo">
       <mat-icon>add</mat-icon>
-      Crear
+      {{ createButtonLabel() }}
     </a>
   </div>
+
+  <nav *ngIf="mode === 'list'" class="section-tabs" aria-label="Secciones">
+    <a *ngFor="let item of featureNav()" [routerLink]="entityPath(item.key)" routerLinkActive="selected">
+      {{ item.title }}
+    </a>
+  </nav>
 
   <app-error-message *ngIf="error" [message]="error"></app-error-message>
   <app-loading *ngIf="loading"></app-loading>
@@ -26,7 +32,7 @@
           <td mat-cell *matCellDef="let row">{{ cellValue(row, field) }}</td>
         </ng-container>
 
-        <ng-container matColumnDef="acciones">
+        <ng-container *ngIf="showActions()" matColumnDef="acciones">
           <th mat-header-cell *matHeaderCellDef>Acciones</th>
           <td mat-cell *matCellDef="let row" class="actions">
             <a mat-icon-button [routerLink]="[row[config.idKey]]" aria-label="Ver"><mat-icon>visibility</mat-icon></a>

@@ -9,7 +9,6 @@
         <mat-form-field appearance="outline"><mat-label>Usuario</mat-label><mat-select formControlName="id_usuario"><mat-option *ngFor="let item of usuarios" [value]="item.id_usuario">{{ item.username }}</mat-option></mat-select></mat-form-field>
         <mat-form-field appearance="outline"><mat-label>Fecha</mat-label><input matInput type="date" formControlName="fecha_compra"></mat-form-field>
         <mat-form-field appearance="outline"><mat-label>Tipo pago</mat-label><mat-select formControlName="tipo_pago"><mat-option value="CONTADO">CONTADO</mat-option><mat-option value="CREDITO">CREDITO</mat-option></mat-select></mat-form-field>
-        <mat-checkbox *ngIf="form.value.tipo_pago === 'CREDITO'" formControlName="crear_cxp">Crear cuenta por pagar</mat-checkbox>
       </div>
       <h2>Productos</h2>
       <div formArrayName="detalles" class="detalles">

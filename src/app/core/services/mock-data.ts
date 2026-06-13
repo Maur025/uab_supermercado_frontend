@@ -34,13 +34,15 @@ export const MOCK_DATA: MockDatabase = {
     { id_producto: 3, id_categoria: 3, id_unidad: 1, codigo: 'LIM-001', nombre: 'Detergente 500g', descripcion: 'Detergente en polvo', precio_venta: 12, estado: 'ACTIVO' }
   ],
   inventarios: [
-    { id_inventario: 1, id_sucursal: 1, id_producto: 1, stock_actual: 48, stock_minimo: 10 },
-    { id_inventario: 2, id_sucursal: 1, id_producto: 2, stock_actual: 6, stock_minimo: 12 },
-    { id_inventario: 3, id_sucursal: 2, id_producto: 3, stock_actual: 22, stock_minimo: 8 }
+    { id_inventario: 1, id_sucursal: 1, id_producto: 1, stock_actual: 50, stock_minimo: 10 },
+    { id_inventario: 2, id_sucursal: 1, id_producto: 2, stock_actual: 46, stock_minimo: 12 },
+    { id_inventario: 3, id_sucursal: 1, id_producto: 3, stock_actual: 17, stock_minimo: 8 }
   ],
   movimientos: [
     { id_movimiento: 1, id_sucursal: 1, id_producto: 1, tipo_movimiento: 'ENTRADA', origen: 'COMPRA', cantidad: 50, fecha_movimiento: '2026-06-01', referencia: 'COMP-001', observacion: 'Ingreso inicial' },
-    { id_movimiento: 2, id_sucursal: 1, id_producto: 2, tipo_movimiento: 'SALIDA', origen: 'VENTA', cantidad: 4, fecha_movimiento: '2026-06-05', referencia: 'VENT-001', observacion: 'Venta mostrador' }
+    { id_movimiento: 2, id_sucursal: 1, id_producto: 2, tipo_movimiento: 'ENTRADA', origen: 'COMPRA', cantidad: 50, fecha_movimiento: '2026-06-02', referencia: 'COMP-001', observacion: 'Ingreso por compra' },
+    { id_movimiento: 3, id_sucursal: 1, id_producto: 2, tipo_movimiento: 'SALIDA', origen: 'VENTA', cantidad: 4, fecha_movimiento: '2026-06-05', referencia: 'VENT-000', observacion: 'Venta mostrador' },
+    { id_movimiento: 4, id_sucursal: 1, id_producto: 3, tipo_movimiento: 'SALIDA', origen: 'VENTA', cantidad: 5, fecha_movimiento: '2026-06-06', referencia: 'VENT-001', observacion: 'Salida por venta' }
   ],
   proveedores: [
     { id_proveedor: 1, razon_social: 'Distribuidora Oriente SRL', nit: '10203040', telefono: '3330001', email: 'ventas@oriente.test', direccion: 'Parque industrial', estado: 'ACTIVO' },

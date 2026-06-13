@@ -5,7 +5,6 @@ import { Router, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
-import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
@@ -16,7 +15,7 @@ import { ErrorMessageComponent } from '../../../shared/components/error-message/
 @Component({
   selector: 'app-compra-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, MatButtonModule, MatCardModule, MatCheckboxModule, MatFormFieldModule, MatIconModule, MatInputModule, MatSelectModule, ErrorMessageComponent],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, MatButtonModule, MatCardModule, MatFormFieldModule, MatIconModule, MatInputModule, MatSelectModule, ErrorMessageComponent],
   templateUrl: './compra-form.component.html',
   styleUrl: './compra-form.component.scss'
 })
@@ -34,7 +33,6 @@ export class CompraFormComponent implements OnInit {
     id_usuario: ['', Validators.required],
     fecha_compra: [new Date().toISOString().slice(0, 10), Validators.required],
     tipo_pago: ['CONTADO', Validators.required],
-    crear_cxp: [false],
     estado: ['REGISTRADA', Validators.required],
     detalles: this.fb.array([])
   });
@@ -84,10 +82,7 @@ export class CompraFormComponent implements OnInit {
     const raw = this.form.getRawValue();
     const payload = { ...raw, subtotal: this.subtotal, total: this.total };
     this.api.create('compras', payload).subscribe({
-      next: (compra: any) => {
-        if (raw.tipo_pago === 'CREDITO' && raw.crear_cxp) {
-          this.api.create('cxp', { id_compra: compra.id_compra, id_proveedor: raw.id_proveedor, monto_total: this.total, monto_pagado: 0, saldo: this.total, fecha_registro: raw.fecha_compra, estado: 'PENDIENTE' }).subscribe();
-        }
+      next: () => {
         this.router.navigate(['/compras/compras']);
       },
       error: (error) => {

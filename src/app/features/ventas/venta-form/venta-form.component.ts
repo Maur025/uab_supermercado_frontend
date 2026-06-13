@@ -35,7 +35,6 @@ export class VentaFormComponent implements OnInit {
     fecha_venta: [new Date().toISOString().slice(0, 10), Validators.required],
     tipo_pago: ['CONTADO', Validators.required],
     descuento: [0, [Validators.min(0)]],
-    crear_cxc: [false],
     generar_factura: [false],
     estado: ['REGISTRADA', Validators.required],
     detalles: this.fb.array([])
@@ -98,9 +97,6 @@ export class VentaFormComponent implements OnInit {
     const payload = { ...raw, subtotal: this.subtotal, total: this.total };
     this.api.create('ventas', payload).subscribe({
       next: (venta: any) => {
-        if (raw.tipo_pago === 'CREDITO' && raw.crear_cxc) {
-          this.api.create('cxc', { id_venta: venta.id_venta, id_cliente: raw.id_cliente, monto_total: this.total, monto_cobrado: 0, saldo: this.total, fecha_registro: raw.fecha_venta, estado: 'PENDIENTE' }).subscribe();
-        }
         if (raw.generar_factura) {
           this.api.generateFactura({ id_venta: venta.id_venta }).subscribe();
         }

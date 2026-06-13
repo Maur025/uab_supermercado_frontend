@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -13,7 +13,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTableModule } from '@angular/material/table';
 import { EntityApiService } from '../../../core/services/entity-api.service';
-import { EntityConfig, EntityField } from '../../../core/config/entity-config';
+import { ENTITY_CONFIGS, FEATURE_ENTITIES, EntityConfig, EntityField } from '../../../core/config/entity-config';
 import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.component';
 import { ErrorMessageComponent } from '../error-message/error-message.component';
 import { LoadingComponent } from '../loading/loading.component';
@@ -21,7 +21,7 @@ import { LoadingComponent } from '../loading/loading.component';
 @Component({
   selector: 'app-entity-crud',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, MatButtonModule, MatCardModule, MatDialogModule, MatFormFieldModule, MatIconModule, MatInputModule, MatSelectModule, MatTableModule, ErrorMessageComponent, LoadingComponent],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, RouterLinkActive, MatButtonModule, MatCardModule, MatDialogModule, MatFormFieldModule, MatIconModule, MatInputModule, MatSelectModule, MatTableModule, ErrorMessageComponent, LoadingComponent],
   templateUrl: './entity-crud.component.html',
   styleUrl: './entity-crud.component.scss'
 })
@@ -50,7 +50,7 @@ export class EntityCrudComponent implements OnInit {
       this.config = this.api.config(data['entity']);
       this.mode = data['mode'] || 'list';
       this.id = this.route.snapshot.paramMap.get('id') || undefined;
-      this.displayedColumns = [this.config.idKey, ...this.config.fields.map((field) => field.key), 'acciones'];
+      this.displayedColumns = [this.config.idKey, ...this.config.fields.map((field) => field.key), ...(this.showActions() ? ['acciones'] : [])];
       this.loadRelations();
     });
   }
@@ -161,6 +161,31 @@ export class EntityCrudComponent implements OnInit {
   optionLabel(relation: string, item: any): string {
     const config = this.api.config(relation);
     return item[config.displayKey] ?? item[config.idKey];
+  }
+
+  createButtonLabel(): string {
+    if (this.config.key === 'compras') return 'Nueva compra';
+    if (this.config.key === 'ventas') return 'Nueva venta';
+    return 'Crear';
+  }
+
+  canCreate(): boolean {
+    return !['inventarios', 'movimientos', 'cxc', 'cxp', 'finanzas_cxp', 'pagos_cliente', 'pagos_proveedor', 'finanzas_pagos_proveedor'].includes(this.config.key);
+  }
+
+  showActions(): boolean {
+    return !['inventarios', 'movimientos'].includes(this.config.key);
+  }
+
+  featureNav(): EntityConfig[] {
+    return [...FEATURE_ENTITIES[this.config.feature]].map((key) => ENTITY_CONFIGS[key]);
+  }
+
+  entityPath(key: string): string {
+    if (key === 'finanzas_cxp') return '/finanzas/cuentas-por-pagar';
+    if (key === 'finanzas_pagos_proveedor') return '/finanzas/pagos-proveedores';
+    if (key === 'pagos_cliente') return '/finanzas/pagos-clientes';
+    return `/${this.config.feature}/${key}`;
   }
 
   private fail(error: any): void {
