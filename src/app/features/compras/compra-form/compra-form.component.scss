@@ -9,3 +9,9 @@ h1, h2 { margin: 0; color: var(--color-text); }
 .total { display: flex; justify-content: flex-end; gap: 24px; font-size: 18px; color: var(--color-text); }
 .actions { display: flex; justify-content: flex-end; }
 @media (max-width: 900px) { .grid, .detalle-row { grid-template-columns: 1fr; } }
+@media (max-width: 560px) {
+  .page-header { align-items: flex-start; flex-direction: column; gap: 8px; }
+  .panel { border-radius: 12px; }
+  .form { padding: 0; }
+  .total { align-items: flex-end; flex-direction: column; gap: 6px; }
+}

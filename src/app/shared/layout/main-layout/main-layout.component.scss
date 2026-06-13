@@ -4,8 +4,10 @@
 .brand mat-icon { width: 28px; height: 28px; font-size: 28px; line-height: 28px; flex: 0 0 28px; }
 .mat-mdc-list-item mat-icon { overflow: visible; }
 .topbar { position: sticky; top: 0; z-index: 2; background: var(--color-surface); color: var(--color-text); border-bottom: 1px solid var(--color-border); border-radius: 0 0 14px 14px; margin: 0 16px; width: auto; }
+.menu-button { margin-right: 8px; }
+.title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .spacer { flex: 1; }
-.content { padding: 24px; max-width: 1440px; margin: 0 auto; }
+.content { padding: 24px; max-width: 1440px; margin: 0 auto; width: 100%; }
 .sidebar .mat-mdc-list-item {
   margin: 6px 12px;
   width: calc(100% - 24px);
@@ -36,6 +38,8 @@ a.active mat-icon { color: var(--color-text); }
 a.active span { color: var(--color-text); }
 
 @media (max-width: 840px) {
-  .sidebar { width: 210px; }
-  .content { padding: 16px; }
+  .sidebar { width: min(82vw, 280px); }
+  .topbar { margin: 0 10px; }
+  .content { padding: 14px 10px; }
+  .brand { padding-top: 18px; }
 }

@@ -1,6 +1,8 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { Observable, map, shareReplay } from 'rxjs';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatIconModule } from '@angular/material/icon';
@@ -15,6 +17,12 @@ import { MatButtonModule } from '@angular/material/button';
   styleUrl: './main-layout.component.scss'
 })
 export class MainLayoutComponent {
+  isMobile = false;
+  isMobile$: Observable<boolean> = this.breakpointObserver.observe('(max-width: 840px)').pipe(
+    map((result) => result.matches),
+    shareReplay(1)
+  );
+
   nav = [
     { label: 'Dashboard', icon: 'dashboard', route: '/dashboard' },
     { label: 'Organizacion', icon: 'business', route: '/organizacion' },
@@ -24,4 +32,8 @@ export class MainLayoutComponent {
     { label: 'Ventas', icon: 'point_of_sale', route: '/ventas' },
     { label: 'Finanzas', icon: 'payments', route: '/finanzas' }
   ];
+
+  constructor(private breakpointObserver: BreakpointObserver) {
+    this.isMobile$.subscribe((isMobile) => this.isMobile = isMobile);
+  }
 }
