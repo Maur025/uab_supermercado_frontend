@@ -1,0 +1,70 @@
+<section class="page">
+  <div class="page-header">
+    <div>
+      <p class="eyebrow">{{ config.feature }}</p>
+      <h1>{{ config.title }}</h1>
+    </div>
+    <a *ngIf="mode === 'list' && config.key !== 'compras' && config.key !== 'ventas'" mat-flat-button color="primary" routerLink="nuevo">
+      <mat-icon>add</mat-icon>
+      Crear
+    </a>
+  </div>
+
+  <app-error-message *ngIf="error" [message]="error"></app-error-message>
+  <app-loading *ngIf="loading"></app-loading>
+
+  <mat-card *ngIf="!loading && mode === 'list'" class="panel">
+    <div class="table-wrap">
+      <table mat-table [dataSource]="rows">
+        <ng-container [matColumnDef]="config.idKey">
+          <th mat-header-cell *matHeaderCellDef>ID</th>
+          <td mat-cell *matCellDef="let row">{{ row[config.idKey] }}</td>
+        </ng-container>
+
+        <ng-container *ngFor="let field of config.fields" [matColumnDef]="field.key">
+          <th mat-header-cell *matHeaderCellDef>{{ field.label }}</th>
+          <td mat-cell *matCellDef="let row">{{ cellValue(row, field) }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="acciones">
+          <th mat-header-cell *matHeaderCellDef>Acciones</th>
+          <td mat-cell *matCellDef="let row" class="actions">
+            <a mat-icon-button [routerLink]="[row[config.idKey]]" aria-label="Ver"><mat-icon>visibility</mat-icon></a>
+            <a mat-icon-button color="primary" [routerLink]="[row[config.idKey], 'editar']" aria-label="Editar"><mat-icon>edit</mat-icon></a>
+            <button mat-icon-button color="warn" (click)="remove(row)" aria-label="Eliminar"><mat-icon>delete</mat-icon></button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+      </table>
+      <div class="empty" *ngIf="rows.length === 0">Sin registros para mostrar.</div>
+    </div>
+  </mat-card>
+
+  <mat-card *ngIf="!loading && mode !== 'list'" class="panel">
+    <form [formGroup]="form" (ngSubmit)="submit()" class="form-grid">
+      <ng-container *ngFor="let field of config.fields">
+        <mat-form-field appearance="outline" [class.full]="field.type === 'textarea'">
+          <mat-label>{{ field.label }}</mat-label>
+          <textarea *ngIf="field.type === 'textarea'" matInput rows="3" [formControlName]="field.key"></textarea>
+          <mat-select *ngIf="field.type === 'select'" [formControlName]="field.key">
+            <mat-option *ngFor="let option of field.options || []" [value]="option">{{ option }}</mat-option>
+            <mat-option *ngFor="let item of relationOptions[field.relation || ''] || []" [value]="item[api.config(field.relation!).idKey]">
+              {{ optionLabel(field.relation!, item) }}
+            </mat-option>
+          </mat-select>
+          <input *ngIf="field.type !== 'textarea' && field.type !== 'select'" matInput [type]="field.type" [formControlName]="field.key">
+          <mat-error *ngIf="form.get(field.key)?.hasError('required')">Campo requerido</mat-error>
+          <mat-error *ngIf="form.get(field.key)?.hasError('email')">Email invalido</mat-error>
+          <mat-error *ngIf="form.get(field.key)?.hasError('min')">Valor menor al permitido</mat-error>
+        </mat-form-field>
+      </ng-container>
+
+      <div class="form-actions">
+        <a mat-button routerLink="../">Volver</a>
+        <button *ngIf="mode !== 'detail'" mat-flat-button color="primary" type="submit" [disabled]="saving">{{ saving ? 'Guardando...' : 'Guardar' }}</button>
+      </div>
+    </form>
+  </mat-card>
+</section>

@@ -1,0 +1,9 @@
+.dashboard { display: grid; gap: 18px; }
+h1 { margin: 0; font-size: 30px; color: #0f172a; }
+.eyebrow { margin: 0 0 4px; color: #64748b; text-transform: uppercase; letter-spacing: .08em; font-size: 12px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.metric { display: flex; flex-direction: row; align-items: center; gap: 16px; padding: 20px; border-radius: 8px; box-shadow: none; border: 1px solid #e2e8f0; min-height: 112px; overflow: hidden; }
+.metric mat-icon { flex: 0 0 46px; width: 46px; height: 46px; font-size: 46px; line-height: 46px; color: #0369a1; overflow: visible; }
+.metric div { min-width: 0; }
+.metric strong { display: block; font-size: 28px; color: #0f172a; }
+.metric span { color: #64748b; overflow-wrap: anywhere; }

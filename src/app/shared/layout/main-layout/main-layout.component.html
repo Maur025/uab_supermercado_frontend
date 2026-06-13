@@ -1,0 +1,24 @@
+<mat-sidenav-container class="shell">
+  <mat-sidenav mode="side" opened class="sidebar">
+    <div class="brand">
+      <mat-icon>local_grocery_store</mat-icon>
+      <span>Supermercado</span>
+    </div>
+    <mat-nav-list>
+      <a mat-list-item *ngFor="let item of nav" [routerLink]="item.route" routerLinkActive="active">
+        <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+        <span matListItemTitle>{{ item.label }}</span>
+      </a>
+    </mat-nav-list>
+  </mat-sidenav>
+  <mat-sidenav-content>
+    <mat-toolbar class="topbar">
+      <span>Sistema de supermercado</span>
+      <span class="spacer"></span>
+      <button mat-icon-button aria-label="Usuario"><mat-icon>account_circle</mat-icon></button>
+    </mat-toolbar>
+    <main class="content">
+      <router-outlet></router-outlet>
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

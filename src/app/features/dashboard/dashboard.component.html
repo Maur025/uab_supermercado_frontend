@@ -1,0 +1,15 @@
+<section class="dashboard">
+  <div>
+    <p class="eyebrow">Resumen</p>
+    <h1>Dashboard</h1>
+  </div>
+  <div class="cards">
+    <mat-card *ngFor="let card of cards" class="metric">
+      <mat-icon>{{ card.icon }}</mat-icon>
+      <div>
+        <strong>{{ card.value }}</strong>
+        <span>{{ card.label }}</span>
+      </div>
+    </mat-card>
+  </div>
+</section>

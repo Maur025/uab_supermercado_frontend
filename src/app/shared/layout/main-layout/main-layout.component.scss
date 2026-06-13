@@ -1,0 +1,14 @@
+.shell { min-height: 100vh; background: #f8fafc; }
+.sidebar { width: 260px; border-right: 1px solid #e2e8f0; }
+.brand { display: flex; align-items: center; gap: 10px; padding: 18px 20px; font-size: 18px; font-weight: 700; color: #0f172a; }
+.brand mat-icon { width: 28px; height: 28px; font-size: 28px; line-height: 28px; flex: 0 0 28px; }
+.mat-mdc-list-item mat-icon { overflow: visible; }
+.topbar { position: sticky; top: 0; z-index: 2; background: #fff; color: #0f172a; border-bottom: 1px solid #e2e8f0; }
+.spacer { flex: 1; }
+.content { padding: 24px; max-width: 1440px; margin: 0 auto; }
+a.active { background: #e0f2fe; color: #0369a1; }
+
+@media (max-width: 840px) {
+  .sidebar { width: 210px; }
+  .content { padding: 16px; }
+}
