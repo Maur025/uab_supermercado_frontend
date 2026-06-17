@@ -8,6 +8,7 @@ import { MOCK_DATA, MockDatabase } from './mock-data';
 @Injectable({ providedIn: 'root' })
 export class EntityApiService {
   private mockDb: MockDatabase = structuredClone(MOCK_DATA);
+  private apiBase = environment.apiBaseUrl;
 
   constructor(private http: HttpClient) {}
 
@@ -35,7 +36,7 @@ export class EntityApiService {
     }
     return this.http.get<any>(this.config(entityKey).endpoint).pipe(
       map(this.extractData<T[]>),
-      catchError(this.handleError)
+      catchError(this.handleError),
     );
   }
 
@@ -47,7 +48,7 @@ export class EntityApiService {
     }
     return this.http.get<any>(`${this.config(entityKey).endpoint}/${id}`).pipe(
       map(this.extractData<T>),
-      catchError(this.handleError)
+      catchError(this.handleError),
     );
   }
 
@@ -67,7 +68,7 @@ export class EntityApiService {
     }
     return this.http.post<any>(this.config(entityKey).endpoint, payload).pipe(
       map(this.extractData<T>),
-      catchError(this.handleError)
+      catchError(this.handleError),
     );
   }
 
@@ -88,7 +89,7 @@ export class EntityApiService {
     }
     return this.http.put<any>(`${this.config(entityKey).endpoint}/${id}`, payload).pipe(
       map(this.extractData<T>),
-      catchError(this.handleError)
+      catchError(this.handleError),
     );
   }
 
@@ -100,30 +101,71 @@ export class EntityApiService {
     }
     return this.http.delete<any>(`${this.config(entityKey).endpoint}/${id}`).pipe(
       map(this.extractData<void>),
-      catchError(this.handleError)
+      catchError(this.handleError),
     );
   }
 
-  generateFactura(payload: any): Observable<any> {
+  getInvoicePdf(idVenta: number): Observable<Blob> {
     if (environment.useMockData) {
-      const venta = this.table('ventas').find((item) => item.id_venta === payload.id_venta);
-      if (!venta) return throwError(() => new Error('Venta no encontrada'));
-      const cliente = this.table('clientes').find((item) => item.id_cliente === venta.id_cliente);
-      return this.create('facturas', {
-        id_venta: venta.id_venta,
-        numero_factura: `F-${String(this.table('facturas').length + 1).padStart(4, '0')}`,
-        fecha_emision: new Date().toISOString().slice(0, 10),
-        nit_cliente: cliente?.nit_ci || 'S/N',
-        razon_social_cliente: cliente ? `${cliente.nombres} ${cliente.apellidos}` : 'Consumidor final',
-        subtotal: venta.subtotal,
-        impuesto: Number((venta.total * 0.13).toFixed(2)),
-        total: Number((venta.total * 1.13).toFixed(2)),
-        estado: 'EMITIDA'
-      });
+      return of(new Blob(['Mock PDF content'], { type: 'application/pdf' })).pipe(delay(300));
     }
-    return this.http.post(`${ENTITY_CONFIGS['facturas'].endpoint}/generar`, payload).pipe(
+    return this.http.get(`${this.apiBase}/ventas/ventas/facturas/${idVenta}/pdf`, {
+      responseType: 'blob',
+    }).pipe(catchError(this.handleError));
+  }
+
+  getRevenueReport(params: { fecha?: string; fecha_desde?: string; fecha_hasta?: string; id_sucursal?: number } = {}): Observable<any> {
+    if (environment.useMockData) {
+      const ventas = this.table('ventas').filter((v) => v.estado === 'REGISTRADA');
+      const total = ventas.reduce((s, v) => s + Number(v.total), 0);
+      return of({ total_ventas: ventas.length, total_ingresos: total, ventas }).pipe(delay(180));
+    }
+    const q = new URLSearchParams();
+    if (params.fecha) q.set('fecha', params.fecha);
+    if (params.fecha_desde) q.set('fecha_desde', params.fecha_desde);
+    if (params.fecha_hasta) q.set('fecha_hasta', params.fecha_hasta);
+    if (params.id_sucursal) q.set('id_sucursal', String(params.id_sucursal));
+    const query = q.toString();
+    return this.http.get<any>(`${this.apiBase}/ventas/ventas/reportes/ingresos${query ? '?' + query : ''}`).pipe(
       map(this.extractData<any>),
-      catchError(this.handleError)
+      catchError(this.handleError),
+    );
+  }
+
+  getCustomerFidelity(idCliente: number, idSucursal?: number): Observable<any> {
+    if (environment.useMockData) {
+      const ventas = this.table('ventas').filter((v) => Number(v.id_cliente) === idCliente && v.estado === 'REGISTRADA');
+      const total = ventas.reduce((s, v) => s + Number(v.total), 0);
+      return of({
+        total_compras: ventas.length,
+        total_gastado: total,
+        ticket_promedio: ventas.length ? total / ventas.length : 0,
+        frecuencia_compras: ventas.length > 1 ? 'Cada 7 días' : 'Una sola compra',
+        sucursal_preferida: null,
+        producto_mas_consumido: null,
+        compras_por_sucursal: [],
+        ultimas_compras: ventas.slice(0, 10),
+      }).pipe(delay(180));
+    }
+    let url = `${this.apiBase}/ventas/ventas/clientes/${idCliente}/fidelizacion`;
+    if (idSucursal) url += `?id_sucursal=${idSucursal}`;
+    return this.http.get<any>(url).pipe(
+      map(this.extractData<any>),
+      catchError(this.handleError),
+    );
+  }
+
+  getTopCustomers(params: { id_sucursal?: number; limit?: number } = {}): Observable<any[]> {
+    if (environment.useMockData) {
+      return of(this.clone(this.table('clientes')).slice(0, params.limit || 10)).pipe(delay(180));
+    }
+    const q = new URLSearchParams();
+    if (params.id_sucursal) q.set('id_sucursal', String(params.id_sucursal));
+    if (params.limit) q.set('limit', String(params.limit));
+    const query = q.toString();
+    return this.http.get<any>(`${this.apiBase}/ventas/ventas/clientes/top${query ? '?' + query : ''}`).pipe(
+      map(this.extractData<any[]>),
+      catchError(this.handleError),
     );
   }
 
@@ -142,7 +184,7 @@ export class EntityApiService {
       id_producto: Number(detalle.id_producto),
       cantidad: Number(detalle.cantidad),
       precio_compra: Number(detalle.precio_compra),
-      subtotal: Number(detalle.cantidad) * Number(detalle.precio_compra)
+      subtotal: Number(detalle.cantidad) * Number(detalle.precio_compra),
     }));
 
     if (detalles.length === 0) {
@@ -158,7 +200,7 @@ export class EntityApiService {
       tipo_pago: payload.tipo_pago,
       subtotal: Number(payload.subtotal),
       total: Number(payload.total),
-      estado: payload.estado || 'REGISTRADA'
+      estado: payload.estado || 'REGISTRADA',
     };
 
     this.table('compras').push(compra);
@@ -167,7 +209,7 @@ export class EntityApiService {
       this.table('detalle_compras').push({
         id_detalle_compra: this.nextId('detalle_compras'),
         id_compra: compra.id_compra,
-        ...detalle
+        ...detalle,
       });
 
       this.registerInventoryMovement(compra.id_sucursal, detalle.id_producto, detalle.cantidad, compra.fecha_compra, `COMP-${compra.id_compra}`, 'COMPRA', 'ENTRADA', 'Ingreso por compra');
@@ -202,7 +244,7 @@ export class EntityApiService {
       id_producto: Number(detalle.id_producto),
       cantidad: Number(detalle.cantidad),
       precio_compra: Number(detalle.precio_compra),
-      subtotal: Number(detalle.cantidad) * Number(detalle.precio_compra)
+      subtotal: Number(detalle.cantidad) * Number(detalle.precio_compra),
     }));
 
     if (detalles.length === 0) {
@@ -218,7 +260,7 @@ export class EntityApiService {
       tipo_pago: payload.tipo_pago,
       subtotal: Number(payload.subtotal),
       total: Number(payload.total),
-      estado: payload.estado || 'REGISTRADA'
+      estado: payload.estado || 'REGISTRADA',
     };
 
     compras[index] = compra;
@@ -227,7 +269,7 @@ export class EntityApiService {
       this.table('detalle_compras').push({
         id_detalle_compra: this.nextId('detalle_compras'),
         id_compra: compra.id_compra,
-        ...detalle
+        ...detalle,
       });
 
       this.registerInventoryMovement(compra.id_sucursal, detalle.id_producto, detalle.cantidad, compra.fecha_compra, `COMP-${compra.id_compra}`, 'COMPRA', 'ENTRADA', 'Ingreso por compra');
@@ -241,11 +283,11 @@ export class EntityApiService {
   }
 
   private registerSale(payload: any): any {
-    const detalles = (payload.detalles || []).map((detalle: any) => ({
+    const detalles = (payload.carrito || payload.detalles || []).map((detalle: any) => ({
       id_producto: Number(detalle.id_producto),
       cantidad: Number(detalle.cantidad),
-      precio_venta: Number(detalle.precio_venta),
-      subtotal: Number(detalle.cantidad) * Number(detalle.precio_venta)
+      precio_venta: Number(detalle.precio_unitario || detalle.precio_venta),
+      subtotal: Number(detalle.cantidad) * Number(detalle.precio_unitario || detalle.precio_venta),
     }));
 
     if (detalles.length === 0) {
@@ -257,17 +299,21 @@ export class EntityApiService {
       this.ensureStockAvailable(idSucursal, detalle.id_producto, detalle.cantidad);
     }
 
+    const subtotal = detalles.reduce((s: number, d: any) => s + d.subtotal, 0);
+    const descuento = Number(payload.descuento || 0);
+    const total = subtotal - descuento;
+
     const venta = {
       id_venta: this.nextId('ventas'),
       id_cliente: payload.id_cliente ? Number(payload.id_cliente) : null,
       id_sucursal: idSucursal,
       id_usuario: Number(payload.id_usuario),
-      fecha_venta: payload.fecha_venta,
+      fecha_venta: new Date().toISOString().slice(0, 10),
       tipo_pago: payload.tipo_pago,
-      subtotal: Number(payload.subtotal),
-      descuento: Number(payload.descuento || 0),
-      total: Number(payload.total),
-      estado: payload.estado || 'REGISTRADA'
+      subtotal,
+      descuento,
+      total,
+      estado: 'REGISTRADA',
     };
 
     this.table('ventas').push(venta);
@@ -276,7 +322,10 @@ export class EntityApiService {
       this.table('detalle_ventas').push({
         id_detalle_venta: this.nextId('detalle_ventas'),
         id_venta: venta.id_venta,
-        ...detalle
+        id_producto: detalle.id_producto,
+        cantidad: detalle.cantidad,
+        precio_venta: detalle.precio_venta,
+        subtotal: detalle.subtotal,
       });
 
       this.registerInventoryMovement(venta.id_sucursal, detalle.id_producto, detalle.cantidad, venta.fecha_venta, `VENT-${venta.id_venta}`, 'VENTA', 'SALIDA', 'Salida por venta');
@@ -286,7 +335,20 @@ export class EntityApiService {
       this.registerCustomerDebt(venta);
     }
 
-    return venta;
+    this.table('facturas').push({
+      id_factura: this.nextId('facturas'),
+      id_venta: venta.id_venta,
+      numero_factura: `F-${String(this.table('facturas').length + 1).padStart(4, '0')}`,
+      fecha_emision: new Date().toISOString().slice(0, 10),
+      nit_cliente: payload.nit_cliente || 'S/N',
+      razon_social_cliente: payload.razon_social_cliente || 'Consumidor Final',
+      subtotal,
+      impuesto: Number((total * 0.13).toFixed(2)),
+      total,
+      estado: 'EMITIDA',
+    });
+
+    return { id_venta: venta.id_venta, numero_factura: `F-${String(this.table('facturas').length).padStart(4, '0')}` };
   }
 
   private updateSale(idVenta: number, payload: any): any {
@@ -306,7 +368,7 @@ export class EntityApiService {
       id_producto: Number(detalle.id_producto),
       cantidad: Number(detalle.cantidad),
       precio_venta: Number(detalle.precio_venta),
-      subtotal: Number(detalle.cantidad) * Number(detalle.precio_venta)
+      subtotal: Number(detalle.cantidad) * Number(detalle.precio_venta),
     }));
 
     if (detalles.length === 0) {
@@ -339,7 +401,7 @@ export class EntityApiService {
       subtotal: Number(payload.subtotal),
       descuento: Number(payload.descuento || 0),
       total: Number(payload.total),
-      estado: payload.estado || 'REGISTRADA'
+      estado: payload.estado || 'REGISTRADA',
     };
 
     ventas[index] = venta;
@@ -348,7 +410,7 @@ export class EntityApiService {
       this.table('detalle_ventas').push({
         id_detalle_venta: this.nextId('detalle_ventas'),
         id_venta: venta.id_venta,
-        ...detalle
+        ...detalle,
       });
 
       this.registerInventoryMovement(venta.id_sucursal, detalle.id_producto, detalle.cantidad, venta.fecha_venta, `VENT-${venta.id_venta}`, 'VENTA', 'SALIDA', 'Salida por venta');
@@ -375,7 +437,7 @@ export class EntityApiService {
       cantidad,
       fecha_movimiento: fecha,
       referencia,
-      observacion
+      observacion,
     });
   }
 
@@ -392,7 +454,7 @@ export class EntityApiService {
     return this.table('inventarios').map((inventario) => {
       const movimientos = this.table('movimientos').filter((movimiento) =>
         Number(movimiento.id_sucursal) === Number(inventario.id_sucursal) &&
-        Number(movimiento.id_producto) === Number(inventario.id_producto)
+        Number(movimiento.id_producto) === Number(inventario.id_producto),
       );
 
       const totalCompras = movimientos
@@ -405,7 +467,7 @@ export class EntityApiService {
       return {
         ...inventario,
         total_compras: totalCompras,
-        total_ventas: totalVentas
+        total_ventas: totalVentas,
       };
     });
   }
@@ -424,7 +486,7 @@ export class EntityApiService {
       id_sucursal: idSucursal,
       id_producto: idProducto,
       stock_actual: delta,
-      stock_minimo: 0
+      stock_minimo: 0,
     });
   }
 
@@ -438,7 +500,7 @@ export class EntityApiService {
       saldo: compra.total,
       fecha_registro: compra.fecha_compra,
       fecha_vencimiento: '',
-      estado: 'PENDIENTE'
+      estado: 'PENDIENTE',
     };
 
     this.table('cxp').push(debt);
@@ -455,7 +517,7 @@ export class EntityApiService {
       saldo: venta.total,
       fecha_registro: venta.fecha_venta,
       fecha_vencimiento: '',
-      estado: 'PENDIENTE'
+      estado: 'PENDIENTE',
     };
 
     this.table('cxc').push(debt);

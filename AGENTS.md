@@ -1,5 +1,28 @@
 # Supermercado Frontend — Angular 17
 
+## Checklist de Requisitos
+
+### Frontend
+
+- [x] **1. Estructura general** — Angular 17 standalone, routing lazy, Material Design, layout responsive (sidebar + toolbar).
+- [x] **2. EntityCrud genérico** — CRUD dinámico configurable para 21 entidades con campos, relaciones y tabs por feature.
+- [x] **3. Formularios especializados** — `CompraFormComponent` y `VentaFormComponent` con FormArray, auto-cálculos.
+- [x] **4. Dashboard** — 6 tarjetas KPI con datos en tiempo real (productos, ventas, compras, stock bajo, CxC, CxP).
+- [x] **5. Capa de datos mock** — `MockDatabase` con seed data y lógica de negocio simulada (stock, factura, CxC, CxP).
+- [x] **6. Modelos TypeScript** — 21 interfaces para todas las entidades del backend.
+- [x] **7. Configuración de entidades** — `ENTITY_CONFIGS` con endpoints sincronizados con backend.
+- [x] **8. Integración real con API** — `useMockData: false`, llamadas HTTP reales con extracción de `{ code, data, message, pagination }`.
+- [x] **9. Interceptor de errores** — Manejo centralizado de errores HTTP.
+- [ ] **10. Autenticación/Autorización** — `auth.guard.ts` es stub (siempre true). No hay login, JWT ni protección de rutas.
+- [x] **11. PDF de factura** — Botón "Factura PDF" en detalle de venta y en pantalla de éxito tras crear venta. Descarga vía `getInvoicePdf()` con blob response.
+- [ ] **12. UI de pagos** — No hay UI especializada para pagos parciales contra CxC/CxP (solo CRUD genérico).
+- [x] **13. Reportes** — Componente `RevenueReportComponent` en `/ventas/reportes/ingresos` con filtros por fecha/rango/sucursal. Incluye resumen, tabla de sucursales y detalle de ventas.
+- [x] **15. Estadísticas de fidelización** — Componente `CustomerFidelityComponent` en `/ventas/clientes/:id/fidelizacion` con KPIs (compras, gasto, ticket promedio, frecuencia), sucursal preferida, producto más consumido, tabla de compras recientes y desglose por sucursal.
+- [x] **14. Feedback al usuario** — Pantalla de éxito con botones para ver PDF, detalle de venta y volver al listado tras crear venta.
+- [ ] **15. Testing** — Solo test por defecto (`app.component.spec.ts`), desactualizado.
+- [ ] **16. Formularios de inventario** — No hay UI para inicializar stock ni transferir entre sucursales.
+- [ ] **17. Formulario de movimiento** — No permite registro manual de movimientos de inventario (CRUD genérico limitado).
+
 Frontend standalone Angular para el sistema ERP de supermercado, con generación dinámica de CRUDs vía configuración.
 
 ## Tech Stack
