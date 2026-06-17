@@ -28,34 +28,34 @@ const cuentaEstado = ['PENDIENTE', 'PAGADA', 'ANULADA'];
 const api = environment.apiBaseUrl;
 
 export const ENTITY_CONFIGS: Record<string, EntityConfig> = {
-  sucursales: { key: 'sucursales', title: 'Sucursales', feature: 'organizacion', endpoint: `${api}/organizacion/sucursales`, idKey: 'id_sucursal', displayKey: 'nombre', fields: [
+  sucursales: { key: 'sucursales', title: 'Sucursales', feature: 'organizacion', endpoint: `${api}/organizaciones/sucursales`, idKey: 'id_sucursal', displayKey: 'nombre', fields: [
     { key: 'nombre', label: 'Nombre', type: 'text', required: true }, { key: 'direccion', label: 'Direccion', type: 'textarea', required: true }, { key: 'ciudad', label: 'Ciudad', type: 'text', required: true }, { key: 'estado', label: 'Estado', type: 'select', options: estado, required: true }
   ] },
-  cargos: { key: 'cargos', title: 'Cargos', feature: 'organizacion', endpoint: `${api}/organizacion/cargos`, idKey: 'id_cargo', displayKey: 'nombre', fields: [
+  cargos: { key: 'cargos', title: 'Cargos', feature: 'organizacion', endpoint: `${api}/personas/cargos`, idKey: 'id_cargo', displayKey: 'nombre', fields: [
     { key: 'nombre', label: 'Nombre', type: 'text', required: true }
   ] },
-  empleados: { key: 'empleados', title: 'Empleados', feature: 'organizacion', endpoint: `${api}/organizacion/empleados`, idKey: 'id_empleado', displayKey: 'nombres', fields: [
+  empleados: { key: 'empleados', title: 'Empleados', feature: 'organizacion', endpoint: `${api}/personas/empleados`, idKey: 'id_empleado', displayKey: 'nombres', fields: [
     { key: 'id_sucursal', label: 'Sucursal', type: 'select', relation: 'sucursales', required: true }, { key: 'id_cargo', label: 'Cargo', type: 'select', relation: 'cargos', required: true }, { key: 'nombres', label: 'Nombres', type: 'text', required: true }, { key: 'apellidos', label: 'Apellidos', type: 'text', required: true }, { key: 'ci', label: 'CI', type: 'text', required: true }, { key: 'telefono', label: 'Telefono', type: 'text' }, { key: 'email', label: 'Email', type: 'email' }, { key: 'fecha_ingreso', label: 'Fecha ingreso', type: 'date', required: true }, { key: 'estado', label: 'Estado', type: 'select', options: estado, required: true }
   ] },
-  usuarios: { key: 'usuarios', title: 'Usuarios', feature: 'organizacion', endpoint: `${api}/organizacion/usuarios`, idKey: 'id_usuario', displayKey: 'username', fields: [
+  usuarios: { key: 'usuarios', title: 'Usuarios', feature: 'organizacion', endpoint: `${api}/personas/usuarios`, idKey: 'id_usuario', displayKey: 'username', fields: [
     { key: 'id_empleado', label: 'Empleado', type: 'select', relation: 'empleados', required: true }, { key: 'username', label: 'Usuario', type: 'text', required: true }, { key: 'password_hash', label: 'Password', type: 'password', required: true }, { key: 'rol', label: 'Rol', type: 'select', options: ['ADMIN', 'CAJERO', 'ALMACEN', 'GERENTE'], required: true }, { key: 'estado', label: 'Estado', type: 'select', options: estado, required: true }
   ] },
-  categorias: { key: 'categorias', title: 'Categorias', feature: 'catalogo', endpoint: `${api}/catalogo/categorias`, idKey: 'id_categoria', displayKey: 'nombre', fields: [
+  categorias: { key: 'categorias', title: 'Categorias', feature: 'catalogo', endpoint: `${api}/inventarios/catalogo/categorias`, idKey: 'id_categoria', displayKey: 'nombre', fields: [
     { key: 'nombre', label: 'Nombre', type: 'text', required: true }
   ] },
-  unidades: { key: 'unidades', title: 'Unidades de medida', feature: 'catalogo', endpoint: `${api}/catalogo/unidades-medida`, idKey: 'id_unidad', displayKey: 'nombre', fields: [
+  unidades: { key: 'unidades', title: 'Unidades de medida', feature: 'catalogo', endpoint: `${api}/inventarios/catalogo/unidades-medida`, idKey: 'id_unidad', displayKey: 'nombre', fields: [
     { key: 'nombre', label: 'Nombre', type: 'text', required: true }, { key: 'abreviatura', label: 'Abreviatura', type: 'text', required: true }
   ] },
-  productos: { key: 'productos', title: 'Productos', feature: 'catalogo', endpoint: `${api}/catalogo/productos`, idKey: 'id_producto', displayKey: 'nombre', fields: [
+  productos: { key: 'productos', title: 'Productos', feature: 'catalogo', endpoint: `${api}/inventarios/catalogo/productos`, idKey: 'id_producto', displayKey: 'nombre', fields: [
     { key: 'id_categoria', label: 'Categoria', type: 'select', relation: 'categorias', required: true }, { key: 'id_unidad', label: 'Unidad', type: 'select', relation: 'unidades', required: true }, { key: 'codigo', label: 'Codigo', type: 'text', required: true }, { key: 'nombre', label: 'Nombre', type: 'text', required: true }, { key: 'descripcion', label: 'Descripcion', type: 'textarea' }, { key: 'precio_venta', label: 'Precio venta', type: 'number', required: true, min: 0 }, { key: 'estado', label: 'Estado', type: 'select', options: estado, required: true }
   ] },
-  inventarios: { key: 'inventarios', title: 'Inventario por sucursal', feature: 'inventario', endpoint: `${api}/inventario/stock`, idKey: 'id_inventario', displayKey: 'id_inventario', fields: [
+  inventarios: { key: 'inventarios', title: 'Inventario por sucursal', feature: 'inventario', endpoint: `${api}/inventarios/stock`, idKey: 'id_inventario', displayKey: 'id_inventario', fields: [
     { key: 'id_sucursal', label: 'Sucursal', type: 'select', relation: 'sucursales', required: true }, { key: 'id_producto', label: 'Producto', type: 'select', relation: 'productos', required: true }, { key: 'total_compras', label: 'Compras', type: 'number' }, { key: 'total_ventas', label: 'Ventas', type: 'number' }, { key: 'stock_actual', label: 'Stock actual', type: 'number', required: true, min: 0 }, { key: 'stock_minimo', label: 'Stock minimo', type: 'number', required: true, min: 0 }
   ] },
-  movimientos: { key: 'movimientos', title: 'Movimientos de inventario', feature: 'inventario', endpoint: `${api}/inventario/movimientos`, idKey: 'id_movimiento', displayKey: 'referencia', fields: [
+  movimientos: { key: 'movimientos', title: 'Movimientos de inventario', feature: 'inventario', endpoint: `${api}/inventarios/movimientos`, idKey: 'id_movimiento', displayKey: 'referencia', fields: [
     { key: 'id_sucursal', label: 'Sucursal', type: 'select', relation: 'sucursales', required: true }, { key: 'id_producto', label: 'Producto', type: 'select', relation: 'productos', required: true }, { key: 'tipo_movimiento', label: 'Tipo', type: 'select', options: ['ENTRADA', 'SALIDA', 'AJUSTE'], required: true }, { key: 'origen', label: 'Origen', type: 'text', required: true }, { key: 'cantidad', label: 'Cantidad', type: 'number', required: true, min: 1 }, { key: 'fecha_movimiento', label: 'Fecha', type: 'date', required: true }, { key: 'referencia', label: 'Referencia', type: 'text' }, { key: 'observacion', label: 'Observacion', type: 'textarea' }
   ] },
-  proveedores: { key: 'proveedores', title: 'Proveedores', feature: 'compras', endpoint: `${api}/compras/proveedores`, idKey: 'id_proveedor', displayKey: 'razon_social', fields: [
+  proveedores: { key: 'proveedores', title: 'Proveedores', feature: 'compras', endpoint: `${api}/personas/proveedores`, idKey: 'id_proveedor', displayKey: 'razon_social', fields: [
     { key: 'razon_social', label: 'Razon social', type: 'text', required: true }, { key: 'nit', label: 'NIT', type: 'text', required: true }, { key: 'telefono', label: 'Telefono', type: 'text' }, { key: 'email', label: 'Email', type: 'email' }, { key: 'direccion', label: 'Direccion', type: 'textarea' }, { key: 'estado', label: 'Estado', type: 'select', options: estado, required: true }
   ] },
   compras: { key: 'compras', title: 'Compras', feature: 'compras', endpoint: `${api}/compras/compras`, idKey: 'id_compra', displayKey: 'id_compra', fields: [
@@ -70,7 +70,7 @@ export const ENTITY_CONFIGS: Record<string, EntityConfig> = {
   pagos_proveedor: { key: 'pagos_proveedor', title: 'Pagos a proveedores', feature: 'compras', endpoint: `${api}/compras/pagos-proveedor`, idKey: 'id_pago_proveedor', displayKey: 'id_pago_proveedor', fields: [
     { key: 'id_cxp', label: 'Cuenta por pagar', type: 'select', relation: 'cxp', required: true }, { key: 'fecha_pago', label: 'Fecha pago', type: 'date', required: true }, { key: 'monto', label: 'Monto', type: 'number', required: true, min: 0 }, { key: 'metodo_pago', label: 'Metodo pago', type: 'select', options: ['EFECTIVO', 'TRANSFERENCIA', 'TARJETA'], required: true }, { key: 'observacion', label: 'Observacion', type: 'textarea' }
   ] },
-  clientes: { key: 'clientes', title: 'Clientes', feature: 'ventas', endpoint: `${api}/ventas/clientes`, idKey: 'id_cliente', displayKey: 'nombres', fields: [
+  clientes: { key: 'clientes', title: 'Clientes', feature: 'ventas', endpoint: `${api}/personas/clientes`, idKey: 'id_cliente', displayKey: 'nombres', fields: [
     { key: 'nombres', label: 'Nombres', type: 'text', required: true }, { key: 'apellidos', label: 'Apellidos', type: 'text' }, { key: 'nit_ci', label: 'NIT/CI', type: 'text', required: true }, { key: 'telefono', label: 'Telefono', type: 'text' }, { key: 'email', label: 'Email', type: 'email' }, { key: 'direccion', label: 'Direccion', type: 'textarea' }, { key: 'estado', label: 'Estado', type: 'select', options: estado, required: true }
   ] },
   ventas: { key: 'ventas', title: 'Ventas', feature: 'ventas', endpoint: `${api}/ventas/ventas`, idKey: 'id_venta', displayKey: 'id_venta', fields: [

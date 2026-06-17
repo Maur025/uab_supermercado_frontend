@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable, catchError, delay, of, throwError } from 'rxjs';
+import { Observable, catchError, delay, map, of, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { ENTITY_CONFIGS, EntityConfig } from '../config/entity-config';
 import { MOCK_DATA, MockDatabase } from './mock-data';
@@ -10,6 +10,13 @@ export class EntityApiService {
   private mockDb: MockDatabase = structuredClone(MOCK_DATA);
 
   constructor(private http: HttpClient) {}
+
+  private extractData<T>(response: any): T {
+    if (response && typeof response === 'object' && 'data' in response) {
+      return response.data as T;
+    }
+    return response as T;
+  }
 
   config(entityKey: string): EntityConfig {
     const config = ENTITY_CONFIGS[entityKey];
@@ -26,7 +33,10 @@ export class EntityApiService {
       }
       return of(this.clone(this.table(entityKey)) as T[]).pipe(delay(180));
     }
-    return this.http.get<T[]>(this.config(entityKey).endpoint).pipe(catchError(this.handleError));
+    return this.http.get<any>(this.config(entityKey).endpoint).pipe(
+      map(this.extractData<T[]>),
+      catchError(this.handleError)
+    );
   }
 
   get<T = any>(entityKey: string, id: number | string): Observable<T> {
@@ -35,7 +45,10 @@ export class EntityApiService {
       const item = this.table(entityKey).find((row) => String(row[config.idKey]) === String(id));
       return item ? of(this.clone(item) as T).pipe(delay(120)) : throwError(() => new Error('Registro no encontrado'));
     }
-    return this.http.get<T>(`${this.config(entityKey).endpoint}/${id}`).pipe(catchError(this.handleError));
+    return this.http.get<any>(`${this.config(entityKey).endpoint}/${id}`).pipe(
+      map(this.extractData<T>),
+      catchError(this.handleError)
+    );
   }
 
   create<T = any>(entityKey: string, payload: Partial<T>): Observable<T> {
@@ -52,7 +65,10 @@ export class EntityApiService {
       table.push(item);
       return of(this.clone(item) as T).pipe(delay(180));
     }
-    return this.http.post<T>(this.config(entityKey).endpoint, payload).pipe(catchError(this.handleError));
+    return this.http.post<any>(this.config(entityKey).endpoint, payload).pipe(
+      map(this.extractData<T>),
+      catchError(this.handleError)
+    );
   }
 
   update<T = any>(entityKey: string, id: number | string, payload: Partial<T>): Observable<T> {
@@ -70,7 +86,10 @@ export class EntityApiService {
       table[index] = { ...table[index], ...payload, [config.idKey]: table[index][config.idKey] };
       return of(this.clone(table[index]) as T).pipe(delay(180));
     }
-    return this.http.put<T>(`${this.config(entityKey).endpoint}/${id}`, payload).pipe(catchError(this.handleError));
+    return this.http.put<any>(`${this.config(entityKey).endpoint}/${id}`, payload).pipe(
+      map(this.extractData<T>),
+      catchError(this.handleError)
+    );
   }
 
   delete(entityKey: string, id: number | string): Observable<void> {
@@ -79,7 +98,10 @@ export class EntityApiService {
       this.mockDb[entityKey] = this.table(entityKey).filter((row) => String(row[config.idKey]) !== String(id));
       return of(undefined).pipe(delay(120));
     }
-    return this.http.delete<void>(`${this.config(entityKey).endpoint}/${id}`).pipe(catchError(this.handleError));
+    return this.http.delete<any>(`${this.config(entityKey).endpoint}/${id}`).pipe(
+      map(this.extractData<void>),
+      catchError(this.handleError)
+    );
   }
 
   generateFactura(payload: any): Observable<any> {
@@ -99,7 +121,10 @@ export class EntityApiService {
         estado: 'EMITIDA'
       });
     }
-    return this.http.post(`${ENTITY_CONFIGS['facturas'].endpoint}/generar`, payload).pipe(catchError(this.handleError));
+    return this.http.post(`${ENTITY_CONFIGS['facturas'].endpoint}/generar`, payload).pipe(
+      map(this.extractData<any>),
+      catchError(this.handleError)
+    );
   }
 
   isMockEnabled(): boolean {
