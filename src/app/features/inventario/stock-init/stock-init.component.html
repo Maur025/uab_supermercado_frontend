@@ -34,6 +34,14 @@
               <mat-label>Stock minimo</mat-label>
               <input matInput type="number" formControlName="stock_minimo">
             </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Costo unitario</mat-label>
+              <input matInput type="number" formControlName="costo_unitario" placeholder="Opcional">
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Precio venta</mat-label>
+              <input matInput type="number" formControlName="precio_venta" placeholder="Opcional">
+            </mat-form-field>
             <button mat-icon-button color="warn" type="button" (click)="removeProducto(i)" [disabled]="productosArray.length === 1">
               <mat-icon>delete</mat-icon>
             </button>

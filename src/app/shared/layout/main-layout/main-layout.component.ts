@@ -33,6 +33,7 @@ export class MainLayoutComponent {
     { label: 'Compras', icon: 'shopping_cart', route: '/compras' },
     { label: 'Ventas', icon: 'point_of_sale', route: '/ventas' },
     { label: 'Ingresos', icon: 'analytics', route: '/ventas/reportes/ingresos' },
+    { label: 'Lotes', icon: 'inbox', route: '/inventario/lotes' },
     { label: 'Stock x empresa', icon: 'summarize', route: '/inventario/reporte-stock' },
     { label: 'Finanzas', icon: 'payments', route: '/finanzas' }
   ];

@@ -53,6 +53,8 @@ export class StockInitComponent implements OnInit {
       id_producto: ['', Validators.required],
       cantidad: [0, [Validators.required, Validators.min(1)]],
       stock_minimo: [0, [Validators.required, Validators.min(0)]],
+      costo_unitario: [0, [Validators.min(0)]],
+      precio_venta: [0, [Validators.min(0)]],
     });
     this.productosArray.push(group);
   }
@@ -75,6 +77,8 @@ export class StockInitComponent implements OnInit {
         id_producto: Number(p.id_producto),
         cantidad: Number(p.cantidad),
         stock_minimo: Number(p.stock_minimo),
+        ...(p.costo_unitario ? { costo_unitario: Number(p.costo_unitario) } : {}),
+        ...(p.precio_venta ? { precio_venta: Number(p.precio_venta) } : {}),
       })),
     };
     this.api.initializeStock(payload).subscribe({

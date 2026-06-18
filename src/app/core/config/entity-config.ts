@@ -247,6 +247,26 @@ export const ENTITY_CONFIGS: Record<string, EntityConfig> = {
       { key: 'id_producto', label: 'Producto', type: 'select', relation: 'productos' },
       { key: 'stock_actual', label: 'Stock actual', type: 'number' },
       { key: 'stock_minimo', label: 'Stock minimo', type: 'number' },
+      { key: 'costo_promedio', label: 'Costo promedio', type: 'number' },
+      { key: 'total_lotes', label: 'Total lotes', type: 'number' },
+    ],
+  },
+  lotes: {
+    key: 'lotes',
+    title: 'Lotes',
+    feature: 'inventario',
+    endpoint: `${api}/inventarios/lotes`,
+    idKey: 'id_lote',
+    displayKey: 'id_lote',
+    fields: [
+      { key: 'id_producto', label: 'Producto', type: 'select', relation: 'productos', required: true },
+      { key: 'id_sucursal', label: 'Sucursal', type: 'select', relation: 'sucursales', required: true },
+      { key: 'cantidad', label: 'Cantidad', type: 'number', required: true, min: 0 },
+      { key: 'costo_unitario', label: 'Costo unitario', type: 'number', min: 0 },
+      { key: 'precio_venta', label: 'Precio venta', type: 'number', min: 0 },
+      { key: 'origen', label: 'Origen', type: 'text' },
+      { key: 'referencia', label: 'Referencia', type: 'text' },
+      { key: 'fecha_ingreso', label: 'Fecha ingreso', type: 'date' },
     ],
   },
   movimientos: {
@@ -898,7 +918,7 @@ export const ENTITY_CONFIGS: Record<string, EntityConfig> = {
 export const FEATURE_ENTITIES = {
   organizacion: ['empresas', 'sucursales', 'cargos', 'empleados', 'usuarios'],
   catalogo: ['categorias', 'unidades', 'productos'],
-  inventario: ['inventarios', 'movimientos'],
+  inventario: ['inventarios', 'movimientos', 'lotes'],
   compras: [
     'proveedores',
     'compras',

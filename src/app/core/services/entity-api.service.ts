@@ -225,7 +225,7 @@ export class EntityApiService {
     );
   }
 
-  initializeStock(payload: { id_sucursal: number; productos: Array<{ id_producto: number; cantidad: number; stock_minimo: number }> }): Observable<any> {
+  initializeStock(payload: { id_sucursal: number; productos: Array<{ id_producto: number; cantidad: number; stock_minimo: number; costo_unitario?: number; precio_venta?: number }> }): Observable<any> {
     if (environment.useMockData) {
       for (const prod of payload.productos) {
         this.adjustStock(payload.id_sucursal, prod.id_producto, prod.cantidad);
@@ -272,6 +272,24 @@ export class EntityApiService {
       return of({ id_movimiento: this.nextId('movimientos') }).pipe(delay(180));
     }
     return this.http.post<ApiResponse<any>>(`${this.apiBase}/inventarios/movimientos`, payload).pipe(
+      map((res) => res.data),
+      catchError(this.handleError),
+    );
+  }
+
+  listLotes(params: { id_sucursal?: number; id_producto?: number } = {}): Observable<any[]> {
+    const q = new URLSearchParams();
+    if (params.id_sucursal) q.set('id_sucursal', String(params.id_sucursal));
+    if (params.id_producto) q.set('id_producto', String(params.id_producto));
+    const query = q.toString();
+    return this.http.get<ApiResponse<any[]>>(`${this.apiBase}/inventarios/lotes${query ? '?' + query : ''}`).pipe(
+      map((res) => res.data as any[]),
+      catchError(this.handleError),
+    );
+  }
+
+  createLote(payload: { id_producto: number; id_sucursal: number; cantidad: number; costo_unitario?: number; precio_venta?: number; referencia?: string }): Observable<any> {
+    return this.http.post<ApiResponse<any>>(`${this.apiBase}/inventarios/lotes`, payload).pipe(
       map((res) => res.data),
       catchError(this.handleError),
     );

@@ -32,3 +32,4 @@ export interface CuentaPorCobrar { id_cxc: number; id_venta: number; id_cliente:
 export interface PagoCliente { id_pago_cliente: number; id_cxc: number; fecha_pago: string; monto: number; metodo_pago: string; observacion: string; }
 export interface Factura { id_factura: number; id_venta: number; numero_factura: string; fecha_emision: string; nit_cliente: string; razon_social_cliente: string; subtotal: number; impuesto: number; total: number; estado: string; }
 export interface DetalleFactura { id_detalle_factura: number; id_factura: number; id_producto: number; descripcion: string; cantidad: number; precio_unitario: number; subtotal: number; }
+export interface ProductoLote { id_lote: number; id_producto: number; id_sucursal: number; cantidad: number; costo_unitario: number; precio_venta: number; origen: string; referencia: string; fecha_ingreso: string; }
