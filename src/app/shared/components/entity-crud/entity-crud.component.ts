@@ -140,9 +140,13 @@ export class EntityCrudComponent implements OnInit {
       return;
     }
     this.saving = true;
+    const payload = { ...this.form.getRawValue() };
+    if (this.config.key === 'clientes' && 'estado' in payload) {
+      payload.estado = payload.estado === 'ACTIVO';
+    }
     const request = this.mode === 'edit'
-      ? this.api.update(this.config.key, this.id!, this.form.getRawValue())
-      : this.api.create(this.config.key, this.form.getRawValue());
+      ? this.api.update(this.config.key, this.id!, payload)
+      : this.api.create(this.config.key, payload);
 
     request.subscribe({
       next: () => this.router.navigate(['../..'], { relativeTo: this.route }),
