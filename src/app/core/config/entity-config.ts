@@ -41,6 +41,22 @@ const cuentaEstado = ['PENDIENTE', 'PAGADA', 'ANULADA'];
 const api = environment.apiBaseUrl;
 
 export const ENTITY_CONFIGS: Record<string, EntityConfig> = {
+  empresas: {
+    key: 'empresas',
+    title: 'Empresas',
+    feature: 'organizacion',
+    endpoint: `${api}/organizaciones/empresas`,
+    idKey: 'id_empresa',
+    displayKey: 'nombre',
+    fields: [
+      { key: 'nombre', label: 'Nombre', type: 'text', required: true },
+      { key: 'nit', label: 'NIT', type: 'text', required: true },
+      { key: 'direccion', label: 'Direccion', type: 'textarea' },
+      { key: 'telefono', label: 'Telefono', type: 'text' },
+      { key: 'email', label: 'Email', type: 'email' },
+      { key: 'estado', label: 'Estado', type: 'select', options: estado },
+    ],
+  },
   sucursales: {
     key: 'sucursales',
     title: 'Sucursales',
@@ -49,21 +65,11 @@ export const ENTITY_CONFIGS: Record<string, EntityConfig> = {
     idKey: 'id_sucursal',
     displayKey: 'nombre',
     fields: [
+      { key: 'id_empresa', label: 'Empresa', type: 'select', relation: 'empresas' },
       { key: 'nombre', label: 'Nombre', type: 'text', required: true },
-      {
-        key: 'direccion',
-        label: 'Direccion',
-        type: 'textarea',
-        required: true,
-      },
-      { key: 'ciudad', label: 'Ciudad', type: 'text', required: true },
-      {
-        key: 'estado',
-        label: 'Estado',
-        type: 'select',
-        options: estado,
-        required: true,
-      },
+      { key: 'direccion', label: 'Direccion', type: 'textarea' },
+      { key: 'ciudad', label: 'Ciudad', type: 'text' },
+      { key: 'estado', label: 'Estado', type: 'select', options: estado },
     ],
   },
   cargos: {
@@ -207,6 +213,13 @@ export const ENTITY_CONFIGS: Record<string, EntityConfig> = {
       { key: 'nombre', label: 'Nombre', type: 'text', required: true },
       { key: 'descripcion', label: 'Descripcion', type: 'textarea' },
       {
+        key: 'costo',
+        label: 'Costo',
+        type: 'number',
+        required: true,
+        min: 0,
+      },
+      {
         key: 'precio_venta',
         label: 'Precio venta',
         type: 'number',
@@ -230,36 +243,10 @@ export const ENTITY_CONFIGS: Record<string, EntityConfig> = {
     idKey: 'id_inventario',
     displayKey: 'id_inventario',
     fields: [
-      {
-        key: 'id_sucursal',
-        label: 'Sucursal',
-        type: 'select',
-        relation: 'sucursales',
-        required: true,
-      },
-      {
-        key: 'id_producto',
-        label: 'Producto',
-        type: 'select',
-        relation: 'productos',
-        required: true,
-      },
-      { key: 'total_compras', label: 'Compras', type: 'number' },
-      { key: 'total_ventas', label: 'Ventas', type: 'number' },
-      {
-        key: 'stock_actual',
-        label: 'Stock actual',
-        type: 'number',
-        required: true,
-        min: 0,
-      },
-      {
-        key: 'stock_minimo',
-        label: 'Stock minimo',
-        type: 'number',
-        required: true,
-        min: 0,
-      },
+      { key: 'id_sucursal', label: 'Sucursal', type: 'select', relation: 'sucursales' },
+      { key: 'id_producto', label: 'Producto', type: 'select', relation: 'productos' },
+      { key: 'stock_actual', label: 'Stock actual', type: 'number' },
+      { key: 'stock_minimo', label: 'Stock minimo', type: 'number' },
     ],
   },
   movimientos: {
@@ -909,7 +896,7 @@ export const ENTITY_CONFIGS: Record<string, EntityConfig> = {
 };
 
 export const FEATURE_ENTITIES = {
-  organizacion: ['sucursales', 'cargos', 'empleados', 'usuarios'],
+  organizacion: ['empresas', 'sucursales', 'cargos', 'empleados', 'usuarios'],
   catalogo: ['categorias', 'unidades', 'productos'],
   inventario: ['inventarios', 'movimientos'],
   compras: [

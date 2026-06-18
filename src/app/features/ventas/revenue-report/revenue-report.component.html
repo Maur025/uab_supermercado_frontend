@@ -44,6 +44,10 @@
           <mat-icon>search</mat-icon>
           Generar
         </button>
+        <button mat-stroked-button type="button" (click)="downloadPdf()" [disabled]="!report">
+          <mat-icon>picture_as_pdf</mat-icon>
+          PDF
+        </button>
       </div>
     </form>
   </mat-card>

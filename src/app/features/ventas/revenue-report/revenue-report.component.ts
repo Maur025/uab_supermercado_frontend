@@ -75,4 +75,19 @@ export class RevenueReportComponent implements OnInit {
     if (!this.report?.sucursales) return [];
     return Object.values(this.report.sucursales) as any;
   }
+
+  downloadPdf(): void {
+    const raw = this.form.getRawValue();
+    const params: any = {};
+    if (raw.tipo === 'dia' && raw.fecha) params.fecha = raw.fecha;
+    else if (raw.tipo === 'rango' && raw.fecha_desde && raw.fecha_hasta) {
+      params.fecha_desde = raw.fecha_desde;
+      params.fecha_hasta = raw.fecha_hasta;
+    }
+    if (raw.id_sucursal) params.id_sucursal = Number(raw.id_sucursal);
+    this.api.getRevenueReportPdf(params).subscribe((blob) => {
+      const url = URL.createObjectURL(blob);
+      window.open(url, '_blank');
+    });
+  }
 }

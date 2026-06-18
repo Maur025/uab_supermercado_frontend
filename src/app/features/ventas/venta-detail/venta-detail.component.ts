@@ -59,8 +59,6 @@ export class VentaDetailComponent implements OnInit {
 
     forkJoin({
       venta: this.api.get('ventas', this.idVenta),
-      detalles: this.api.list('detalle_ventas'),
-      facturas: this.api.list('facturas'),
       clientes: this.api.list('clientes'),
       sucursales: this.api.list('sucursales'),
       usuarios: this.api.list('usuarios'),
@@ -72,8 +70,8 @@ export class VentaDetailComponent implements OnInit {
         this.sucursales = data.sucursales;
         this.usuarios = data.usuarios;
         this.productos = data.productos;
-        this.factura = data.facturas.find((f: any) => Number(f.id_venta) === this.idVenta) || null;
-        this.detallesVenta = data.detalles.filter((item: any) => Number(item.id_venta) === this.idVenta);
+        this.factura = data.venta.factura || null;
+        this.detallesVenta = data.venta.detalle_ventas || [];
         this.patchVenta(data.venta, this.detallesVenta);
         this.loading = false;
       },

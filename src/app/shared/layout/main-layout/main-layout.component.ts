@@ -27,10 +27,13 @@ export class MainLayoutComponent {
     { label: 'Dashboard', icon: 'dashboard', route: '/dashboard' },
     { label: 'Organizacion', icon: 'business', route: '/organizacion' },
     { label: 'Catalogo', icon: 'inventory_2', route: '/catalogo' },
-    { label: 'Inventario', icon: 'warehouse', route: '/inventario' },
+    { label: 'Inventario', icon: 'warehouse', route: '/inventario/inventarios' },
+    { label: 'Stock inicial', icon: 'add_circle', route: '/inventario/inicializar' },
+    { label: 'Transferencias', icon: 'swap_horiz', route: '/inventario/transferir' },
     { label: 'Compras', icon: 'shopping_cart', route: '/compras' },
     { label: 'Ventas', icon: 'point_of_sale', route: '/ventas' },
-    { label: 'Reportes', icon: 'analytics', route: '/ventas/reportes/ingresos' },
+    { label: 'Ingresos', icon: 'analytics', route: '/ventas/reportes/ingresos' },
+    { label: 'Stock x empresa', icon: 'summarize', route: '/inventario/reporte-stock' },
     { label: 'Finanzas', icon: 'payments', route: '/finanzas' }
   ];
 

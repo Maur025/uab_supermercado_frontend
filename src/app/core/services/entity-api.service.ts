@@ -4,6 +4,7 @@ import { Observable, catchError, delay, map, of, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { ENTITY_CONFIGS, EntityConfig } from '../config/entity-config';
 import { MOCK_DATA, MockDatabase } from './mock-data';
+import { ApiResponse, Pagination } from '../models/supermercado.models';
 
 @Injectable({ providedIn: 'root' })
 export class EntityApiService {
@@ -17,6 +18,13 @@ export class EntityApiService {
       return response.data as T;
     }
     return response as T;
+  }
+
+  private extractPagination(response: any): Pagination | undefined {
+    if (response && typeof response === 'object' && response.pagination) {
+      return response.pagination as Pagination;
+    }
+    return undefined;
   }
 
   config(entityKey: string): EntityConfig {
@@ -34,8 +42,20 @@ export class EntityApiService {
       }
       return of(this.clone(this.table(entityKey)) as T[]).pipe(delay(180));
     }
-    return this.http.get<any>(this.config(entityKey).endpoint).pipe(
-      map(this.extractData<T[]>),
+    return this.http.get<ApiResponse<T[]>>(this.config(entityKey).endpoint).pipe(
+      map((res) => res.data as T[]),
+      catchError(this.handleError),
+    );
+  }
+
+  getPaged<T = any>(entityKey: string, page = 1, limit = 20): Observable<{ data: T[]; pagination?: Pagination }> {
+    if (environment.useMockData) {
+      const all = this.list<T>(entityKey);
+      return all.pipe(map((items) => ({ data: items, pagination: { count: items.length, pages: 1 } })));
+    }
+    const url = `${this.config(entityKey).endpoint}?page=${page}&limit=${limit}`;
+    return this.http.get<ApiResponse<T[]>>(url).pipe(
+      map((res) => ({ data: res.data as T[], pagination: res.pagination })),
       catchError(this.handleError),
     );
   }
@@ -46,8 +66,8 @@ export class EntityApiService {
       const item = this.table(entityKey).find((row) => String(row[config.idKey]) === String(id));
       return item ? of(this.clone(item) as T).pipe(delay(120)) : throwError(() => new Error('Registro no encontrado'));
     }
-    return this.http.get<any>(`${this.config(entityKey).endpoint}/${id}`).pipe(
-      map(this.extractData<T>),
+    return this.http.get<ApiResponse<T>>(`${this.config(entityKey).endpoint}/${id}`).pipe(
+      map((res) => res.data as T),
       catchError(this.handleError),
     );
   }
@@ -66,8 +86,8 @@ export class EntityApiService {
       table.push(item);
       return of(this.clone(item) as T).pipe(delay(180));
     }
-    return this.http.post<any>(this.config(entityKey).endpoint, payload).pipe(
-      map(this.extractData<T>),
+    return this.http.post<ApiResponse<T>>(this.config(entityKey).endpoint, payload).pipe(
+      map((res) => res.data as T),
       catchError(this.handleError),
     );
   }
@@ -87,8 +107,8 @@ export class EntityApiService {
       table[index] = { ...table[index], ...payload, [config.idKey]: table[index][config.idKey] };
       return of(this.clone(table[index]) as T).pipe(delay(180));
     }
-    return this.http.put<any>(`${this.config(entityKey).endpoint}/${id}`, payload).pipe(
-      map(this.extractData<T>),
+    return this.http.put<ApiResponse<T>>(`${this.config(entityKey).endpoint}/${id}`, payload).pipe(
+      map((res) => res.data as T),
       catchError(this.handleError),
     );
   }
@@ -99,8 +119,8 @@ export class EntityApiService {
       this.mockDb[entityKey] = this.table(entityKey).filter((row) => String(row[config.idKey]) !== String(id));
       return of(undefined).pipe(delay(120));
     }
-    return this.http.delete<any>(`${this.config(entityKey).endpoint}/${id}`).pipe(
-      map(this.extractData<void>),
+    return this.http.delete<ApiResponse<void>>(`${this.config(entityKey).endpoint}/${id}`).pipe(
+      map(() => undefined),
       catchError(this.handleError),
     );
   }
@@ -126,10 +146,46 @@ export class EntityApiService {
     if (params.fecha_hasta) q.set('fecha_hasta', params.fecha_hasta);
     if (params.id_sucursal) q.set('id_sucursal', String(params.id_sucursal));
     const query = q.toString();
-    return this.http.get<any>(`${this.apiBase}/ventas/ventas/reportes/ingresos${query ? '?' + query : ''}`).pipe(
-      map(this.extractData<any>),
+    return this.http.get<ApiResponse<any>>(`${this.apiBase}/ventas/ventas/reportes/ingresos${query ? '?' + query : ''}`).pipe(
+      map((res) => res.data),
       catchError(this.handleError),
     );
+  }
+
+  getRevenueReportPdf(params: { fecha?: string; fecha_desde?: string; fecha_hasta?: string; id_sucursal?: number } = {}): Observable<Blob> {
+    const q = new URLSearchParams();
+    if (params.fecha) q.set('fecha', params.fecha);
+    if (params.fecha_desde) q.set('fecha_desde', params.fecha_desde);
+    if (params.fecha_hasta) q.set('fecha_hasta', params.fecha_hasta);
+    if (params.id_sucursal) q.set('id_sucursal', String(params.id_sucursal));
+    const query = q.toString();
+    return this.http.get(`${this.apiBase}/ventas/ventas/reportes/ingresos/pdf${query ? '?' + query : ''}`, {
+      responseType: 'blob',
+    }).pipe(catchError(this.handleError));
+  }
+
+  getStockReport(params: { id_empresa?: number; id_producto?: number } = {}): Observable<any[]> {
+    if (environment.useMockData) {
+      return of(this.clone(this.inventoryReport())).pipe(delay(180));
+    }
+    const q = new URLSearchParams();
+    if (params.id_empresa) q.set('id_empresa', String(params.id_empresa));
+    if (params.id_producto) q.set('id_producto', String(params.id_producto));
+    const query = q.toString();
+    return this.http.get<ApiResponse<any[]>>(`${this.apiBase}/inventarios/stock/reporte${query ? '?' + query : ''}`).pipe(
+      map((res) => res.data as any[]),
+      catchError(this.handleError),
+    );
+  }
+
+  getStockReportPdf(params: { id_empresa?: number; id_producto?: number } = {}): Observable<Blob> {
+    const q = new URLSearchParams();
+    if (params.id_empresa) q.set('id_empresa', String(params.id_empresa));
+    if (params.id_producto) q.set('id_producto', String(params.id_producto));
+    const query = q.toString();
+    return this.http.get(`${this.apiBase}/inventarios/stock/reporte/pdf${query ? '?' + query : ''}`, {
+      responseType: 'blob',
+    }).pipe(catchError(this.handleError));
   }
 
   getCustomerFidelity(idCliente: number, idSucursal?: number): Observable<any> {
@@ -149,8 +205,8 @@ export class EntityApiService {
     }
     let url = `${this.apiBase}/ventas/ventas/clientes/${idCliente}/fidelizacion`;
     if (idSucursal) url += `?id_sucursal=${idSucursal}`;
-    return this.http.get<any>(url).pipe(
-      map(this.extractData<any>),
+    return this.http.get<ApiResponse<any>>(url).pipe(
+      map((res) => res.data),
       catchError(this.handleError),
     );
   }
@@ -163,8 +219,60 @@ export class EntityApiService {
     if (params.id_sucursal) q.set('id_sucursal', String(params.id_sucursal));
     if (params.limit) q.set('limit', String(params.limit));
     const query = q.toString();
-    return this.http.get<any>(`${this.apiBase}/ventas/ventas/clientes/top${query ? '?' + query : ''}`).pipe(
-      map(this.extractData<any[]>),
+    return this.http.get<ApiResponse<any[]>>(`${this.apiBase}/ventas/ventas/clientes/top${query ? '?' + query : ''}`).pipe(
+      map((res) => res.data as any[]),
+      catchError(this.handleError),
+    );
+  }
+
+  initializeStock(payload: { id_sucursal: number; productos: Array<{ id_producto: number; cantidad: number; stock_minimo: number }> }): Observable<any> {
+    if (environment.useMockData) {
+      for (const prod of payload.productos) {
+        this.adjustStock(payload.id_sucursal, prod.id_producto, prod.cantidad);
+      }
+      return of({ movimientos_generados: [] }).pipe(delay(180));
+    }
+    return this.http.post<ApiResponse<any>>(`${this.apiBase}/inventarios/stock/inicializar`, payload).pipe(
+      map((res) => res.data),
+      catchError(this.handleError),
+    );
+  }
+
+  transferStock(payload: { id_sucursal_origen: number; id_sucursal_destino: number; productos: Array<{ id_producto: number; cantidad: number }> }): Observable<any> {
+    if (environment.useMockData) {
+      for (const prod of payload.productos) {
+        this.adjustStock(payload.id_sucursal_origen, prod.id_producto, -prod.cantidad);
+        this.adjustStock(payload.id_sucursal_destino, prod.id_producto, prod.cantidad);
+      }
+      return of({ movimientos_generados: [] }).pipe(delay(180));
+    }
+    return this.http.post<ApiResponse<any>>(`${this.apiBase}/inventarios/stock/transferir`, payload).pipe(
+      map((res) => res.data),
+      catchError(this.handleError),
+    );
+  }
+
+  registerMovement(payload: {
+    id_sucursal: number;
+    id_producto: number;
+    tipo_movimiento: 'ENTRADA' | 'SALIDA' | 'AJUSTE';
+    origen: string;
+    cantidad: number;
+    referencia?: string;
+    observacion?: string;
+  }): Observable<any> {
+    if (environment.useMockData) {
+      const tipoReal = payload.tipo_movimiento === 'AJUSTE' ? 'ENTRADA' : payload.tipo_movimiento;
+      this.registerInventoryMovement(
+        payload.id_sucursal, payload.id_producto, payload.cantidad,
+        new Date().toISOString().slice(0, 10),
+        payload.referencia || '', payload.origen,
+        tipoReal, payload.observacion || '',
+      );
+      return of({ id_movimiento: this.nextId('movimientos') }).pipe(delay(180));
+    }
+    return this.http.post<ApiResponse<any>>(`${this.apiBase}/inventarios/movimientos`, payload).pipe(
+      map((res) => res.data),
       catchError(this.handleError),
     );
   }
